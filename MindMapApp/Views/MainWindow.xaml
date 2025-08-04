@@ -1,0 +1,238 @@
+<Window
+    x:Class="MindMapApp.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MindMapApp.Controls"
+    xmlns:views="using:MindMapApp.Views"
+    Title="MindMapApp - AI-Powered Mind Mapping">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title Bar -->
+        <Grid Grid.Row="0" Background="{ThemeResource SystemControlAcrylicWindowBrush}" Height="48">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- App Icon and Title -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="16,0" VerticalAlignment="Center">
+                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8F1;" FontSize="20" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,8,0"/>
+                <TextBlock Text="MindMapApp" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Current File Info -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+                <TextBlock x:Name="CurrentFileText" Text="{x:Bind ViewModel.CurrentMindMap.Title, Mode=OneWay}" 
+                          FontSize="14" VerticalAlignment="Center"/>
+                <TextBlock x:Name="UnsavedIndicator" Text="*" FontSize="14" VerticalAlignment="Center" 
+                          Visibility="{x:Bind ViewModel.CurrentMindMap.HasUnsavedChanges, Mode=OneWay}" 
+                          Foreground="{StaticResource WarningBrush}" Margin="4,0,0,0"/>
+            </StackPanel>
+
+            <!-- Window Controls -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                <Button x:Name="MinimizeButton" Style="{StaticResource WindowControlButtonStyle}" 
+                       Content="&#xE921;" FontFamily="Segoe MDL2 Assets" Click="MinimizeButton_Click"/>
+                <Button x:Name="MaximizeButton" Style="{StaticResource WindowControlButtonStyle}" 
+                       Content="&#xE922;" FontFamily="Segoe MDL2 Assets" Click="MaximizeButton_Click"/>
+                <Button x:Name="CloseButton" Style="{StaticResource WindowControlButtonStyle}" 
+                       Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" Click="CloseButton_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="300"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Sidebar -->
+            <Border Grid.Column="0" Background="{ThemeResource SystemControlAcrylicElementBrush}" 
+                   BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,1,0">
+                <ScrollViewer>
+                    <StackPanel Margin="16">
+                        <!-- File Operations -->
+                        <TextBlock Text="File" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        
+                        <Button x:Name="NewMindMapButton" Style="{StaticResource SidebarButtonStyle}" 
+                               Click="{x:Bind ViewModel.NewMindMapCommand}" Margin="0,0,0,4">
+                            <StackPanel Orientation="Horizontal">
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE710;" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="New Mind Map"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="OpenButton" Style="{StaticResource SidebarButtonStyle}" 
+                               Click="{x:Bind ViewModel.OpenMindMapCommand}" Margin="0,0,0,4">
+                            <StackPanel Orientation="Horizontal">
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8E5;" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="Open"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="SaveButton" Style="{StaticResource SidebarButtonStyle}" 
+                               Click="{x:Bind ViewModel.SaveMindMapCommand}" Margin="0,0,0,4">
+                            <StackPanel Orientation="Horizontal">
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE74E;" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="Save"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="ExportButton" Style="{StaticResource SidebarButtonStyle}" 
+                               Click="{x:Bind ViewModel.ShowExportDialogCommand}" Margin="0,0,0,16">
+                            <StackPanel Orientation="Horizontal">
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8C7;" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="Export"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Tools -->
+                        <TextBlock Text="Tools" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        
+                        <ToggleButton x:Name="SelectToolButton" Style="{StaticResource ToolToggleButtonStyle}" 
+                                     IsChecked="{x:Bind ViewModel.IsSelectToolActive, Mode=TwoWay}" Margin="0,0,0,4">
+                            <StackPanel Orientation="Horizontal">
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8B3;" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="Select"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="NodeToolButton" Style="{StaticResource ToolToggleButtonStyle}" 
+                                     IsChecked="{x:Bind ViewModel.IsNodeToolActive, Mode=TwoWay}" Margin="0,0,0,4">
+                            <StackPanel Orientation="Horizontal">
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE91F;" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="Add Node"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="ConnectionToolButton" Style="{StaticResource ToolToggleButtonStyle}" 
+                                     IsChecked="{x:Bind ViewModel.IsConnectionToolActive, Mode=TwoWay}" Margin="0,0,0,16">
+                            <StackPanel Orientation="Horizontal">
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8A7;" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="Connect"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <!-- View Options -->
+                        <TextBlock Text="View" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        
+                        <CheckBox x:Name="ShowGridCheckBox" Content="Show Grid" 
+                                 IsChecked="{x:Bind ViewModel.CurrentMindMap.ShowGrid, Mode=TwoWay}" Margin="0,0,0,4"/>
+                        
+                        <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="Zoom" FontSize="12" Margin="0,0,0,4"/>
+                            <Slider x:Name="ZoomSlider" Minimum="0.1" Maximum="3.0" Value="{x:Bind ViewModel.CurrentMindMap.ZoomLevel, Mode=TwoWay}" 
+                                   StepFrequency="0.1" TickFrequency="0.5" TickPlacement="BottomRight"/>
+                            <TextBlock Text="{x:Bind ViewModel.ZoomPercentage, Mode=OneWay}" FontSize="10" HorizontalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Settings -->
+                        <Button x:Name="SettingsButton" Style="{StaticResource SidebarButtonStyle}" 
+                               Click="{x:Bind ViewModel.ShowSettingsCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE713;" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="Settings"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Main Canvas Area -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Toolbar -->
+                <Border Grid.Row="0" Background="{ThemeResource SystemControlAcrylicElementBrush}" 
+                       BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1" Height="60">
+                    <StackPanel Orientation="Horizontal" Margin="16,8" VerticalAlignment="Center">
+                        <!-- Formatting Tools -->
+                        <ComboBox x:Name="FontFamilyComboBox" Header="Font" Width="120" Margin="0,0,8,0"
+                                 SelectedItem="{x:Bind ViewModel.SelectedFontFamily, Mode=TwoWay}"/>
+                        
+                        <ComboBox x:Name="FontSizeComboBox" Header="Size" Width="80" Margin="0,0,8,0"
+                                 SelectedItem="{x:Bind ViewModel.SelectedFontSize, Mode=TwoWay}"/>
+
+                        <ToggleButton x:Name="BoldButton" Style="{StaticResource FormattingToggleButtonStyle}" 
+                                     IsChecked="{x:Bind ViewModel.IsBoldSelected, Mode=TwoWay}" Margin="0,0,4,0">
+                            <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8DD;" FontSize="16"/>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="ItalicButton" Style="{StaticResource FormattingToggleButtonStyle}" 
+                                     IsChecked="{x:Bind ViewModel.IsItalicSelected, Mode=TwoWay}" Margin="0,0,4,0">
+                            <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8DB;" FontSize="16"/>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="UnderlineButton" Style="{StaticResource FormattingToggleButtonStyle}" 
+                                     IsChecked="{x:Bind ViewModel.IsUnderlineSelected, Mode=TwoWay}" Margin="0,0,16,0">
+                            <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8DC;" FontSize="16"/>
+                        </ToggleButton>
+
+                        <!-- Color Picker -->
+                        <Button x:Name="ColorPickerButton" Style="{StaticResource ColorPickerButtonStyle}" Margin="0,0,16,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Rectangle Width="16" Height="16" Fill="{x:Bind ViewModel.SelectedColor, Mode=OneWay}" Margin="0,0,4,0"/>
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE70F;" FontSize="12"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- AI Assistant Button -->
+                        <Button x:Name="AIAssistantButton" Style="{StaticResource PrimaryButtonStyle}" 
+                               Click="{x:Bind ViewModel.ToggleAIAssistantCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE99A;" FontSize="16" Margin="0,0,8,0"/>
+                                <TextBlock Text="AI Assistant"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Mind Map Canvas -->
+                <Border Grid.Row="1" Background="White">
+                    <views:MindMapCanvasView x:Name="MindMapCanvas" DataContext="{x:Bind ViewModel.CanvasViewModel}"/>
+                </Border>
+            </Grid>
+
+            <!-- Right Panel (AI Assistant) -->
+            <Border Grid.Column="2" Background="{ThemeResource SystemControlAcrylicElementBrush}" 
+                   BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}" BorderThickness="1,0,0,0"
+                   Visibility="{x:Bind ViewModel.IsAIAssistantVisible, Mode=OneWay}">
+                <views:AIAssistantView x:Name="AIAssistantPanel" DataContext="{x:Bind ViewModel.AIAssistantViewModel}"/>
+            </Border>
+        </Grid>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="2" Background="{ThemeResource SystemControlAcrylicElementBrush}" 
+               BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0" Height="24">
+            <Grid Margin="16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" x:Name="StatusText" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" 
+                          FontSize="12" VerticalAlignment="Center"/>
+                
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.NodeCountStatus, Mode=OneWay}" 
+                          FontSize="12" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                
+                <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.ZoomStatus, Mode=OneWay}" 
+                          FontSize="12" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
+
